@@ -1,0 +1,54 @@
+# default training/inference config
+
+audio:
+  sample_rate: 22050
+  filter_length: 1024
+  hop_length: 256
+  win_length: 1024
+  n_mel_channels: 80
+  mel_fmin: 0.0
+  mel_fmax: 8000.0
+
+text:
+  cleaners: ["english_cleaners"]
+  symbols_lang: "en"
+
+dataset:
+  name: "ljspeech_subset"
+  root: "data/wavs"
+  filelist_train: "data/filelists/train.txt"
+  filelist_val: "data/filelists/val.txt"
+
+model:
+  embedding_dim: 512
+  encoder_n_convolutions: 3
+  encoder_kernel_size: 5
+  decoder_rnn_dim: 1024
+  prenet_dim: 256
+  attention_dim: 128
+  attention_location_n_filters: 32
+  attention_location_kernel_size: 31
+  postnet_embedding_dim: 512
+  postnet_kernel_size: 5
+  postnet_n_convolutions: 5
+  n_frames_per_step: 1
+  gate_threshold: 0.5
+  p_attention_dropout: 0.1
+  p_decoder_dropout: 0.1
+  max_decoder_steps: 1000
+
+train:
+  batch_size: 16
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-6
+  grad_clip_thresh: 1.0
+  epochs: 100
+  seed: 1234
+  checkpoint_dir: "checkpoints"
+  log_dir: "runs"
+  pretrained: null
+
+inference:
+  vocoder: "waveglow"
+  waveglow_path: "checkpoints/waveglow_256channels_universal_v5.pt"
+  denoiser_strength: 0.01

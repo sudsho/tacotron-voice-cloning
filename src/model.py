@@ -13,6 +13,9 @@ from .layers import LinearNorm, ConvNorm, Attention, Prenet, Postnet
 
 
 def get_mask_from_lengths(lengths):
+    """Return a [B, max_len] bool mask where True = valid position."""
+    if lengths.numel() == 0:
+        return torch.zeros(0, 0, dtype=torch.bool, device=lengths.device)
     max_len = int(lengths.max().item())
     ids = torch.arange(0, max_len, device=lengths.device, dtype=lengths.dtype)
     mask = (ids < lengths.unsqueeze(1)).bool()

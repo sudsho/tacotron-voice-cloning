@@ -50,6 +50,9 @@ def load_tacotron(ckpt_path, cfg, device):
 def synthesize(text, tacotron, waveglow, sample_rate=22050,
                denoiser_strength=0.0, device="cpu"):
     seq = text_to_sequence(text)
+    if len(seq) == 0:
+        # avoid feeding an empty tensor into the encoder
+        raise ValueError("text contains no synthesizable symbols")
     seq = torch.LongTensor(seq).unsqueeze(0).to(device)
     _, mel_postnet, _, _ = tacotron.inference(seq)
     audio = mel_to_audio(waveglow, mel_postnet, denoiser_strength=denoiser_strength)

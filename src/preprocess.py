@@ -32,11 +32,16 @@ def parse_metadata(metadata_path):
     rows = []
     with open(metadata_path, "r", encoding="utf-8") as f:
         for line in f:
-            parts = line.rstrip("\n").split("|")
+            line = line.rstrip("\r\n")
+            if not line.strip():
+                continue
+            parts = line.split("|")
             if len(parts) < 2:
                 continue
-            uid = parts[0]
-            text = parts[-1]
+            uid = parts[0].strip()
+            text = parts[-1].strip()
+            if not uid or not text:
+                continue
             rows.append((uid, text))
     return rows
 
@@ -90,7 +95,15 @@ def main():
 
     log.info("wrote %d mels", len(out_rows))
 
-    # naive split
+    if not out_rows:
+        log.error("no usable rows; check that wav files exist under %s", args.wavs)
+        return
+
+    # deterministic shuffle so the split is reproducible
+    import random
+    rng = random.Random(cfg["train"].get("seed", 1234))
+    rng.shuffle(out_rows)
+
     n_val = max(1, int(len(out_rows) * args.val_frac))
     val_rows = out_rows[:n_val]
     train_rows = out_rows[n_val:]

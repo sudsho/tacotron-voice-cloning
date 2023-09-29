@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    image: tacotron-voice-cloning:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./checkpoints:/app/checkpoints
+      - ./configs:/app/configs
+    environment:
+      - TACO_CONFIG=configs/default.yaml
+      - TACO_CKPT=checkpoints/tacotron2.pt
+    command: ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  gradio:
+    build: .
+    image: tacotron-voice-cloning:latest
+    ports:
+      - "7860:7860"
+    volumes:
+      - ./checkpoints:/app/checkpoints
+      - ./configs:/app/configs
+    environment:
+      - TACO_CONFIG=configs/default.yaml
+      - TACO_CKPT=checkpoints/tacotron2.pt
+    command: ["python", "gradio_app.py"]

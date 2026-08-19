@@ -1,7 +1,11 @@
-.PHONY: install preprocess train synth app api test clean
+.PHONY: install smoke preprocess train synth app api test clean
 
 install:
 	pip install -r requirements.txt
+
+# offline CPU smoke: text -> tokens -> tiny Tacotron2 -> mel, no downloads/GPU
+smoke:
+	python scripts/smoke.py
 
 preprocess:
 	python -m src.preprocess --config configs/default.yaml

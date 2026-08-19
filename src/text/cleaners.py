@@ -1,6 +1,17 @@
 """text cleaners (lowercase, expand abbreviations, basic normalization)."""
 import re
-from unidecode import unidecode
+import unicodedata
+
+try:
+    from unidecode import unidecode
+except Exception:
+    # offline fallback: no unidecode installed. Do a best-effort ASCII
+    # transliteration with the stdlib. Accented latin letters decompose to
+    # their base form; anything still non-ASCII (emoji, CJK, symbols) is
+    # dropped. Good enough for the english symbol set used here.
+    def unidecode(text):
+        normalized = unicodedata.normalize("NFKD", text)
+        return normalized.encode("ascii", "ignore").decode("ascii")
 
 
 _whitespace_re = re.compile(r"\s+")

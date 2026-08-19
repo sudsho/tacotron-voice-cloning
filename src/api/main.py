@@ -9,12 +9,12 @@ import io
 import os
 
 import numpy as np
-import soundfile as sf
 import torch
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 
 from .schemas import TTSRequest, HealthResponse
+from ..audio_io import write_wav
 from ..synthesize import load_tacotron, synthesize
 from ..utils import load_config, get_logger, device_auto, set_seed
 from ..vocoder import load_waveglow
@@ -64,6 +64,6 @@ def tts(req: TTSRequest):
         device=device,
     )
     buf = io.BytesIO()
-    sf.write(buf, audio, cfg["audio"]["sample_rate"], format="WAV")
+    write_wav(buf, audio, cfg["audio"]["sample_rate"])
     buf.seek(0)
     return StreamingResponse(buf, media_type="audio/wav")

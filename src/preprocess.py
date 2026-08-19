@@ -14,7 +14,6 @@ import os
 from pathlib import Path
 
 import numpy as np
-import librosa
 
 from .audio import MelSpectrogram
 from .utils import load_config, get_logger, ensure_dir
@@ -24,6 +23,9 @@ log = get_logger("preprocess")
 
 
 def load_wav(path, target_sr=22050):
+    # librosa is only needed to decode real audio files. It is imported lazily
+    # so the metadata/filelist plumbing (and the offline smoke) runs without it.
+    import librosa
     wav, _ = librosa.load(path, sr=target_sr)
     return wav.astype(np.float32)
 

@@ -8,8 +8,8 @@ import os
 
 import numpy as np
 import torch
-import soundfile as sf
 
+from .audio_io import write_wav
 from .model import Tacotron2
 from .text import text_to_sequence, symbols
 from .utils import load_config, get_logger, ensure_dir, device_auto
@@ -81,7 +81,7 @@ def main():
         denoiser_strength=cfg["inference"]["denoiser_strength"],
         device=device,
     )
-    sf.write(args.out, audio, cfg["audio"]["sample_rate"])
+    write_wav(args.out, audio, cfg["audio"]["sample_rate"])
     log.info("wrote %s (%.2fs)", args.out, len(audio) / cfg["audio"]["sample_rate"])
 
 

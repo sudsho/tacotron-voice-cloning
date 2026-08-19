@@ -8,6 +8,69 @@ from arbitrary text via a Gradio demo or a FastAPI endpoint.
 > personal learning project. Only use it with audio you have explicit consent
 > to clone, and never with the intent to deceive anyone about who is speaking.
 
+## Quick start (runs offline)
+
+No downloads, no GPU, no audio dataset, no pretrained weights. The smoke exercises
+the real Tacotron2 code (encoder + location-sensitive attention decoder + postnet)
+at a tiny size on deterministic synthetic text -> mel pairs, trains a few steps so
+the mel loss drops, and runs inference to produce a mel of the right shape. It only
+needs torch, numpy and pyyaml (all part of a normal PyTorch install).
+
+```bash
+python scripts/smoke.py     # or: make smoke
+```
+
+Real output:
+
+```
+================================================================
+tacotron-voice-cloning :: offline CPU smoke
+================================================================
+[1/4] text normalization + tokenizer
+  [PASS] text_to_sequence returns ids
+  [PASS] round trip preserves text
+  [PASS] abbreviation expanded
+  [PASS] whitespace collapsed / tab dropped
+  [PASS] empty text -> empty sequence
+[2/4] mel / audio plumbing shapes
+  [PASS] mel has 80 channels
+  [PASS] mel frame count ~ samples/hop
+  [PASS] mel is finite
+  [PASS] wav file written and non-trivial
+[3/4] tiny Tacotron2 trains on synthetic text->mel pairs
+        loss: start=2.8796  end=1.2773  drop=55.6%
+  [PASS] all losses finite
+  [PASS] mel loss decreased
+[4/4] inference produces a mel of the right shape
+  [PASS] postnet mel has N_MELS channels
+  [PASS] batch dim is 1
+  [PASS] time dim within max_decoder_steps
+  [PASS] alignment covers input length
+        inference mel shape: (1, 16, 38) (n_mels=16, T<= 40)
+----------------------------------------------------------------
+SMOKE OK: text -> tokens -> tiny Tacotron2 -> mel pipeline runs offline
+(real audio quality needs a GPU + audio dataset + WaveGlow vocoder)
+```
+
+Tests:
+
+```bash
+pytest -q
+# 37 passed
+```
+
+### What the offline smoke skips (and what the real thing adds)
+
+The smoke stops at the mel spectrogram. To get real cloned speech you need the
+parts that require a GPU, an audio dataset, and a download:
+
+- the full-size Tacotron2 (512-dim encoder, 1024-dim decoder, 80 mel bins) trained
+  on real audio for many epochs, not a 16-bin tiny net trained for a few steps
+- an LJSpeech-style audio dataset (`make preprocess` turns wavs into mel `.npy`)
+- the WaveGlow vocoder (pulled via `torch.hub`) to turn a mel into a waveform
+- `librosa` / `soundfile` for real audio decode + WAV encode (the offline path
+  falls back to a numpy STFT + a stdlib `wave` writer when they are absent)
+
 ## what's in here
 
 - preprocess script that extracts log-mel spectrograms (librosa, 80 mels, 22.05kHz)
